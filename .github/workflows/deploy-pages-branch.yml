@@ -1,0 +1,47 @@
+name: Build and publish to pages branch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Needed so the built-in GITHUB_TOKEN can push the `pages` branch.
+permissions:
+  contents: write
+
+# Only one deploy at a time; a newer push cancels an older in-progress one.
+concurrency:
+  group: pages-branch
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # Replace the `pages` branch with a single commit containing only the
+      # built site (dist/). The branch is overwritten on every deploy, so it
+      # never accumulates history.
+      - name: Publish dist/ to the pages branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          touch .nojekyll
+          git init --initial-branch=pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy ${GITHUB_SHA}"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" pages
