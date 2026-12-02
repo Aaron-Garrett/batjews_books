@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useHashRoute } from './lib/useHashRoute.js'
 import { getBook, getChapter } from './lib/library.js'
 import Home from './components/Home.jsx'
+import BookPage from './components/BookPage.jsx'
 import Reader from './components/Reader.jsx'
 
 export default function App() {
@@ -10,16 +11,14 @@ export default function App() {
   let page = <Home />
   let title = 'Batjews Books'
 
-  if (route.name === 'chapter') {
+  if (route.name === 'book' || route.name === 'chapter') {
     const book = getBook(route.bookId)
-    // "#/book/<id>" with no chapter opens the first chapter.
-    const chapter = book
-      ? route.chapterId
-        ? getChapter(route.bookId, route.chapterId)
-        : book.chapters[0]
-      : null
+    const chapter = route.name === 'chapter' ? getChapter(route.bookId, route.chapterId) : null
 
-    if (book && chapter) {
+    if (book && route.name === 'book') {
+      page = <BookPage book={book} />
+      title = `${book.title} · Batjews Books`
+    } else if (book && chapter) {
       page = <Reader book={book} chapter={chapter} />
       title = `${chapter.title} · ${book.title}`
     } else {

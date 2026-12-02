@@ -1,7 +1,8 @@
 import { library } from '../lib/library.js'
-import { chapterHref } from '../lib/useHashRoute.js'
+import { bookHref } from '../lib/useHashRoute.js'
 
-// One section per folder in /books, each listing its chapters in order.
+// The library index: one card per folder in /books, each linking to that
+// book's own page.
 export default function Home() {
   if (library.length === 0) {
     return (
@@ -16,28 +17,21 @@ export default function Home() {
 
   return (
     <>
-      {library.map((book) => (
-        <section key={book.id} className="book" aria-labelledby={`book-${book.id}`}>
-          <h2 id={`book-${book.id}`}>{book.title}</h2>
-          {book.author && <p className="byline">by {book.author}</p>}
-          {book.description && <p className="description">{book.description}</p>}
-          <p className="meta">
-            {book.chapters.length} {book.chapters.length === 1 ? 'chapter' : 'chapters'}
-          </p>
-
-          <ol className="chapter-list">
-            {book.chapters.map((ch) => (
-              <li key={ch.id}>
-                <a href={chapterHref(book.id, ch.id)}>
-                  <span className="chapter-num">{ch.number}</span>
-                  <span className="chapter-title">{ch.title}</span>
-                  <span className="chapter-time">{ch.minutes} min</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+      <h1 className="page-heading">Library</h1>
+      <ul className="book-grid">
+        {library.map((book) => (
+          <li key={book.id}>
+            <a className="book-card" href={bookHref(book.id)}>
+              <h2>{book.title}</h2>
+              {book.author && <p className="byline">by {book.author}</p>}
+              {book.description && <p className="description">{book.description}</p>}
+              <p className="meta">
+                {book.chapters.length} {book.chapters.length === 1 ? 'chapter' : 'chapters'}
+              </p>
+            </a>
+          </li>
+        ))}
+      </ul>
     </>
   )
 }

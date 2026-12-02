@@ -1,6 +1,6 @@
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { chapterHref } from '../lib/useHashRoute.js'
+import { bookHref, chapterHref } from '../lib/useHashRoute.js'
 
 export default function Reader({ book, chapter }) {
   return (
@@ -8,7 +8,7 @@ export default function Reader({ book, chapter }) {
       <nav className="crumbs" aria-label="Breadcrumb">
         <a href="#/">Library</a>
         <span aria-hidden="true"> / </span>
-        <span>{book.title}</span>
+        <a href={bookHref(book.id)}>{book.title}</a>
       </nav>
 
       <p className="chapter-kicker">
@@ -35,9 +35,9 @@ export default function Reader({ book, chapter }) {
             {chapter.next.title}
           </a>
         ) : (
-          <a className="next" href="#/">
+          <a className="next" href={bookHref(book.id)}>
             <small>The end</small>
-            Back to the library
+            Back to {book.title}
           </a>
         )}
       </nav>

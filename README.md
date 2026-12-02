@@ -2,8 +2,9 @@
 
 A blog of sorts where I can post books 1 chapter at a time.
 
-Built with React + Vite. Every folder in `books/` becomes a section on the site, and every
-Markdown file inside it becomes a chapter. No code changes are needed to add content.
+Built with React + Vite. Every folder in `books/` becomes its own book page on the site, and
+every Markdown file inside it becomes a chapter page. The home page is a library listing all
+the books. No code changes are needed to add content.
 
 ## Adding content
 
